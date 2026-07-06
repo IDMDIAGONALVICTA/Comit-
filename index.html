@@ -132,7 +132,7 @@
   .chip[data-linha="VITÓRIA"].active{background:var(--green-2); border-color:var(--green-2);}
   .chip[data-linha="VIVER"].active{background:var(--mint); border-color:var(--mint); color:var(--forest);}
 
-  select#tipoFilter{
+  select#tipoFilter, select#mesFilter{
     font-family:var(--sans);
     font-weight:600;
     font-size:12.5px;
@@ -143,7 +143,7 @@
     color:var(--text);
     cursor:pointer;
   }
-  select#tipoFilter:focus{outline:none; border-color:var(--mint);}
+  select#tipoFilter:focus, select#mesFilter:focus{outline:none; border-color:var(--mint);}
 
   .reset{
     font-family:var(--sans); font-weight:600; font-size:12px; color:var(--text-soft);
@@ -305,6 +305,9 @@
     <select id="tipoFilter">
       <option value="">Todos os tipos</option>
     </select>
+    <select id="mesFilter">
+      <option value="">Todos os meses</option>
+    </select>
     <button class="reset" id="resetBtn">limpar filtros</button>
   </div>
 
@@ -375,6 +378,7 @@ let sortKey = 'data';
 let sortDir = 1; // 1 asc (mais próxima primeiro), -1 desc
 let activeLinhas = new Set();
 let activeTipo = '';
+let activeMes = '';
 let searchTerm = '';
 
 // build linha chips
@@ -403,15 +407,31 @@ tipos.forEach(t=>{
 });
 tipoSel.addEventListener('change', ()=>{ activeTipo = tipoSel.value; render(); });
 
+// build mes select (based on months present in data)
+const mesSel = document.getElementById('mesFilter');
+const mesesPresentes = [...new Set(DATA.filter(d=>d.data).map(d=>{
+  const dt = fmtDate(d.data).dt;
+  return dt.getFullYear()*100 + dt.getMonth();
+}))].sort((a,b)=>a-b);
+mesesPresentes.forEach(key=>{
+  const month = key % 100;
+  const year = Math.floor(key/100);
+  const o = document.createElement('option');
+  o.value = key;
+  o.textContent = `${MESES[month]}/${year}`;
+  mesSel.appendChild(o);
+});
+mesSel.addEventListener('change', ()=>{ activeMes = mesSel.value; render(); });
+
 document.getElementById('searchInput').addEventListener('input', (e)=>{
   searchTerm = e.target.value.trim().toLowerCase();
   render();
 });
 
 document.getElementById('resetBtn').addEventListener('click', ()=>{
-  activeLinhas.clear(); activeTipo=''; searchTerm='';
+  activeLinhas.clear(); activeTipo=''; activeMes=''; searchTerm='';
   document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
-  tipoSel.value=''; document.getElementById('searchInput').value='';
+  tipoSel.value=''; mesSel.value=''; document.getElementById('searchInput').value='';
   render();
 });
 
@@ -448,6 +468,12 @@ function render(){
   let rows = DATA.filter(d=>{
     if(activeLinhas.size && !activeLinhas.has(d.linha)) return false;
     if(activeTipo && d.tipo !== activeTipo) return false;
+    if(activeMes){
+      if(!d.data) return false;
+      const dt = fmtDate(d.data).dt;
+      const key = String(dt.getFullYear()*100 + dt.getMonth());
+      if(key !== activeMes) return false;
+    }
     if(searchTerm && !d.terreno.toLowerCase().includes(searchTerm)) return false;
     return true;
   });
