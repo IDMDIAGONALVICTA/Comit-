@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programação de Comitês · 2026</title>
+<style>
+  :root{
+    --forest:#0B3D2E;
+    --forest-2:#124A38;
+    --green:#1F7A4D;
+    --green-2:#2F8F5B;
+    --mint:#4CBE85;
+    --mint-soft:#BFE8D2;
+    --pale:#E9F7EF;
+    --paler:#F5FBF7;
+    --white:#FFFFFF;
+    --text:#0F2A20;
+    --text-soft:#5A7A6C;
+    --line:#DCEEE3;
+    --mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans:'Poppins', 'Inter', system-ui, sans-serif;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--paler);color:var(--text);font-family:var(--sans);}
+  body{
+    min-height:100vh;
+    padding: 32px 20px 80px;
+    background:
+      radial-gradient(1100px 480px at 15% -10%, var(--pale) 0%, transparent 60%),
+      radial-gradient(900px 420px at 100% 0%, var(--mint-soft) 0%, transparent 55%),
+      var(--paler);
+  }
+
+  .wrap{max-width:1180px;margin:0 auto;}
+
+  /* HEADER */
+  header{
+    display:flex; justify-content:space-between; align-items:center;
+    background: linear-gradient(135deg, var(--forest) 0%, var(--green-2) 100%);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 22px;
+    flex-wrap:wrap;
+    gap: 18px;
+    box-shadow: 0 12px 30px -12px rgba(11,61,46,0.35);
+    color:#fff;
+  }
+  .kicker{
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color: var(--mint-soft);
+    margin-bottom:8px;
+  }
+  h1{
+    font-size: clamp(26px, 3.6vw, 38px);
+    line-height:1.05;
+    margin:0;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    color:#fff;
+  }
+  h1 span{color: var(--mint-soft); font-weight:400;}
+  .headstats{
+    display:flex; gap:14px; flex-wrap:wrap;
+  }
+  .headstats > div{
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-family:var(--mono); font-size:11.5px; color: var(--mint-soft);
+    min-width: 108px;
+  }
+  .headstats b{display:block; font-size:22px; color:#fff; font-family:var(--sans); font-weight:700; margin-bottom:2px;}
+
+  /* CONTROLS */
+  .controls{
+    display:flex; flex-wrap:wrap; gap:12px 14px; align-items:center;
+    margin-bottom: 18px;
+    padding: 16px 18px;
+    background: var(--white);
+    border-radius: var(--radius);
+    border:1px solid var(--line);
+    box-shadow: 0 6px 20px -14px rgba(11,61,46,0.25);
+  }
+  .search{
+    flex:1 1 220px;
+    position:relative;
+  }
+  .search input{
+    width:100%;
+    padding:10px 14px 10px 34px;
+    border:1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--paler);
+    font-family:var(--sans);
+    font-size:13.5px;
+    color:var(--text);
+  }
+  .search::before{
+    content:"⌕";
+    position:absolute; left:14px; top:50%; transform:translateY(-50%);
+    font-size:15px; color:var(--text-soft);
+  }
+  .search input:focus{outline:none; border-color:var(--mint); background:#fff;}
+
+  .chip-group{display:flex; gap:7px; flex-wrap:wrap;}
+  .chip{
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:11.5px;
+    letter-spacing:.03em;
+    padding:7px 14px;
+    border:1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--paler);
+    cursor:pointer;
+    user-select:none;
+    color:var(--text-soft);
+    transition: all .15s ease;
+  }
+  .chip:hover{border-color:var(--mint); color:var(--forest);}
+  .chip.active{background:var(--forest); color:#fff; border-color:var(--forest);}
+  .chip[data-linha="D INC"].active{background:var(--forest); border-color:var(--forest);}
+  .chip[data-linha="DIAGONAL"].active{background:var(--forest-2); border-color:var(--forest-2);}
+  .chip[data-linha="VISTA"].active{background:var(--green); border-color:var(--green);}
+  .chip[data-linha="VITÓRIA"].active{background:var(--green-2); border-color:var(--green-2);}
+  .chip[data-linha="VIVER"].active{background:var(--mint); border-color:var(--mint); color:var(--forest);}
+
+  select#tipoFilter{
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:12.5px;
+    padding:9px 14px;
+    border:1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--paler);
+    color:var(--text);
+    cursor:pointer;
+  }
+  select#tipoFilter:focus{outline:none; border-color:var(--mint);}
+
+  .reset{
+    font-family:var(--sans); font-weight:600; font-size:12px; color:var(--text-soft);
+    background:none; border:none; text-decoration:underline; cursor:pointer;
+    padding:6px 4px;
+  }
+  .reset:hover{color:var(--forest);}
+
+  /* TABLE */
+  .tablewrap{
+    background:var(--white);
+    border-radius: var(--radius);
+    border:1px solid var(--line);
+    overflow:hidden;
+    box-shadow: 0 10px 30px -18px rgba(11,61,46,0.3);
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14px;
+  }
+  thead th{
+    text-align:left;
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:11.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:#fff;
+    background: linear-gradient(135deg, var(--forest) 0%, var(--green) 100%);
+    padding:14px 18px;
+    cursor:pointer;
+    white-space:nowrap;
+    position:sticky; top:0; z-index:2;
+  }
+  thead th:hover{filter:brightness(1.1);}
+  thead th .arrow{opacity:.6; margin-left:4px; font-size:10px;}
+  thead th.sorted .arrow{opacity:1; color:var(--mint-soft);}
+
+  tbody tr{
+    border-bottom:1px solid var(--line);
+    border-left:4px solid transparent;
+    transition: background .15s ease;
+  }
+  tbody tr:hover{background: var(--pale);}
+  tbody tr.month-start td{border-top:2px solid var(--mint-soft);}
+  tbody tr.past{background: var(--paler); color: var(--text-soft);}
+  tbody tr.past .tag-linha{opacity:1; filter:grayscale(25%) brightness(1.1);}
+  tbody tr.past td.terreno{color: var(--text-soft);}
+  tbody tr.today-row td{background: var(--mint-soft);}
+
+  .month-dot{
+    display:inline-block;
+    width:8px; height:8px;
+    margin-right:8px;
+    vertical-align:middle;
+    border-radius:50%;
+    box-shadow: 0 0 0 1px rgba(11,61,46,0.15);
+  }
+
+  .legend{
+    display:flex; flex-wrap:wrap; gap:6px 16px;
+    margin-bottom: 16px;
+    padding: 12px 18px;
+    background: var(--white);
+    border-radius: 999px;
+    border: 1px solid var(--line);
+  }
+  .legend-item{
+    display:flex; align-items:center; gap:6px;
+    font-family:var(--sans); font-weight:600; font-size:11px; color:var(--text-soft);
+    letter-spacing:.02em;
+  }
+  .legend-item .dot{
+    width:9px; height:9px; border-radius:50%; flex-shrink:0;
+    box-shadow: 0 0 0 1px rgba(11,61,46,0.15);
+  }
+
+  td{padding:13px 18px; vertical-align:middle;}
+  td.terreno{font-weight:600; color:var(--text);}
+  td.linha{}
+  td.data{font-family:var(--mono); font-size:13px; white-space:nowrap;}
+  td.data .dow{color:var(--text-soft); font-size:11px; margin-left:6px;}
+
+  .tag-linha{
+    display:inline-block;
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:10.5px;
+    letter-spacing:.04em;
+    padding:4px 10px;
+    border-radius: 999px;
+    color:#fff;
+    white-space:nowrap;
+  }
+  .tag-linha.dinc{background:var(--forest);}
+  .tag-linha.diagonal{background:var(--forest-2);}
+  .tag-linha.vista{background:var(--green);}
+  .tag-linha.vitoria{background:var(--green-2);}
+  .tag-linha.viver{background:var(--mint); color:var(--forest);}
+
+  .tag-tipo{
+    display:inline-block;
+    font-size:12.5px;
+    font-weight:500;
+    padding:2px 0;
+    color:var(--text-soft);
+    border-bottom:2px solid transparent;
+  }
+  .tag-tipo.aquisicao{border-color:var(--mint);}
+  .tag-tipo.revisao{border-color:var(--text-soft); font-style:italic;}
+  .tag-tipo.lancamento{border-color:var(--forest); color:var(--forest); font-weight:700;}
+  .tag-tipo.produto{border-color:var(--green);}
+
+  .no-date{color:#A9BDB2; font-style:italic; font-family:var(--mono); font-size:12.5px;}
+
+  .empty-row td{
+    padding:40px; text-align:center; font-family:var(--sans); color:var(--text-soft); font-size:13px;
+  }
+
+  footer{
+    margin-top:18px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-soft);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  }
+
+  @media (max-width:640px){
+    td, thead th{padding:10px 10px; font-size:12.5px;}
+    h1{font-size:24px;}
+    header{padding:22px 20px;}
+    .headstats > div{min-width:90px; padding:8px 12px;}
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="kicker">Comitês de Aquisição &amp; Lançamento — Revisão 03/07/2026</div>
+      <h1>Programação de <span>Comitês</span></h1>
+    </div>
+    <div class="headstats">
+      <div><b id="statTotal">—</b>terrenos</div>
+      <div><b id="statPending">—</b>sem data</div>
+      <div><b id="statNext">—</b>próximo comitê</div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="search">
+      <input type="text" id="searchInput" placeholder="Buscar terreno...">
+    </div>
+    <div class="chip-group" id="linhaChips"></div>
+    <select id="tipoFilter">
+      <option value="">Todos os tipos</option>
+    </select>
+    <button class="reset" id="resetBtn">limpar filtros</button>
+  </div>
+
+  <div class="legend" id="monthLegend"></div>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th data-key="terreno">Terreno <span class="arrow">↕</span></th>
+          <th data-key="linha">Linha <span class="arrow">↕</span></th>
+          <th data-key="tipo">Tipo de Comitê <span class="arrow">↕</span></th>
+          <th data-key="data" class="sorted">Data do Comitê <span class="arrow">↑</span></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <span>Fonte: Programação de Comitês — 2026 (revisão 2026-07-03)</span>
+    <span id="countFooter"></span>
+  </footer>
+
+</div>
+
+<script>
+const DATA = [{"terreno": "Praia do Futuro (Zezé Diogo)", "linha": "D INC", "tipo": "Revisão Aquisição", "data": "2026-05-08"}, {"terreno": "Cambeba (Waldemar de Alcantra)", "linha": "D INC", "tipo": "Aquisição", "data": "2026-05-08"}, {"terreno": "José Bonifácio (Barão do Rio Branco)", "linha": "D INC", "tipo": "Aquisição", "data": "2026-05-08"}, {"terreno": "Paupina (Fase 02)", "linha": "VITÓRIA", "tipo": "Revisão Lançamento", "data": "2026-05-15"}, {"terreno": "Cumbuco (Pé na Areia)", "linha": "DIAGONAL", "tipo": "PRODUTO", "data": "2026-05-15"}, {"terreno": "Cumbuco CI1 - Fase 01", "linha": "VISTA", "tipo": "Aquisição", "data": "2026-05-22"}, {"terreno": "Caucaia (Costeira 02)", "linha": "VISTA", "tipo": "Aquisição", "data": "2026-05-22"}, {"terreno": "Caucaia (Reserva Nobrega)", "linha": "VITÓRIA", "tipo": "Revisão Aquisição", "data": "2026-05-29"}, {"terreno": "Caucaia (Pery)", "linha": "VITÓRIA", "tipo": "Revisão Aquisição", "data": "2026-05-29"}, {"terreno": "NICOLAU COELHO", "linha": "VIVER", "tipo": "LANÇAMENTO", "data": "2026-06-12"}, {"terreno": "Aquiraz (Oceano)", "linha": "D INC", "tipo": "Aquisição", "data": "2026-06-12"}, {"terreno": "Aquiraz (Medusa)", "linha": "D INC", "tipo": "Aquisição", "data": "2026-06-12"}, {"terreno": "Eusébio (Farias Brito) Q12", "linha": "D INC", "tipo": "Aquisição", "data": "2026-06-12"}, {"terreno": "Edson Queiroz (Nestor Fontenele)", "linha": "D INC", "tipo": "Aquisição", "data": "2026-06-12"}, {"terreno": "Caucaia (Tabuba 6)", "linha": "VISTA", "tipo": "Aquisição", "data": "2026-06-26"}, {"terreno": "Parangaba (Silas Munguba)", "linha": "VIVER", "tipo": "Aquisição", "data": "2026-06-26"}, {"terreno": "PAUPINA (FASE 02)", "linha": "VITÓRIA", "tipo": "Revisão Lançamento", "data": "2026-06-26"}, {"terreno": "NICOLAU COELHO", "linha": "VIVER", "tipo": "Revisão Lançamento", "data": "2026-06-26"}, {"terreno": "Cumbuco CP5", "linha": "DIAGONAL", "tipo": "Aquisição", "data": "2026-07-03"}, {"terreno": "Caucaia (Reserva Nobrega)", "linha": "VITÓRIA", "tipo": "Revisão Aquisição", "data": "2026-07-03"}, {"terreno": "Caucaia (Pery)", "linha": "VITÓRIA", "tipo": "Revisão Aquisição", "data": "2026-07-03"}, {"terreno": "Eng Santana Jr (Papicu)", "linha": "D INC", "tipo": "Aquisição", "data": "2026-07-10"}, {"terreno": "Cambeba (Adualdo Batista)", "linha": "D INC", "tipo": "Aquisição", "data": "2026-07-10"}, {"terreno": "Teresina (Higino Cunha)", "linha": "VISTA", "tipo": "Aquisição", "data": "2026-07-17"}, {"terreno": "AQUIRAZ PRAINHA GENTIL", "linha": "VISTA", "tipo": "LANÇAMENTO", "data": "2026-07-17"}, {"terreno": "Curió (Odilon Guimarães)", "linha": "VIVER", "tipo": "Aquisição", "data": "2026-07-24"}, {"terreno": "Pici (Matos Dourados 02)", "linha": "VIVER", "tipo": "Aquisição", "data": "2026-07-24"}, {"terreno": "Eusébio (Murará)", "linha": "VITÓRIA", "tipo": "Aquisição", "data": "2026-07-31"}, {"terreno": "Passaré (Saudade)", "linha": "VIVER", "tipo": "Aquisição", "data": "2026-07-31"}, {"terreno": "CUMBUCO PÉ NA AREIA", "linha": "DIAGONAL", "tipo": "LANÇAMENTO", "data": "2026-08-07"}, {"terreno": "Cumbuco (Carlota Tavora)", "linha": "VISTA", "tipo": "Aquisição", "data": "2026-08-07"}, {"terreno": "Caucaia (Tabuba 3)", "linha": "VISTA", "tipo": "Aquisição", "data": "2026-08-07"}, {"terreno": "Jangurussu (Joaquim Mariano)", "linha": "VITÓRIA", "tipo": "Aquisição", "data": "2026-08-14"}, {"terreno": "Macaranau (Pedro Sampaio)", "linha": "VITÓRIA", "tipo": "Aquisição", "data": "2026-08-14"}, {"terreno": "Barra do Ceará (Madrevita) Express", "linha": "VIVER", "tipo": "Aquisição", "data": "2026-08-21"}, {"terreno": "Luciano Cavalcante (Honório Vieira)", "linha": "D INC", "tipo": "Aquisição", "data": "2026-08-21"}, {"terreno": "Meireles (Habibs)", "linha": "DIAGONAL", "tipo": "Aquisição", "data": "2026-08-28"}, {"terreno": "CAUCAIA (PERY)", "linha": "VITÓRIA", "tipo": "LANÇAMENTO", "data": "2026-09-04"}, {"terreno": "Aquiraz (Água Viva)", "linha": "D INC", "tipo": "Aquisição", "data": "2026-09-04"}, {"terreno": "Maracanaú (Campos Filho)", "linha": "VITÓRIA", "tipo": "Aquisição", "data": "2026-09-04"}, {"terreno": "Praia do Futuro (Santos Dumont) Express", "linha": "VIVER", "tipo": "Aquisição", "data": "2026-09-11"}, {"terreno": "Vicente Pinzon (Hermínia Bonavides) Express", "linha": "VISTA", "tipo": "Aquisição", "data": "2026-09-11"}, {"terreno": "AQUIRAZ (MEDUSA)", "linha": "D INC", "tipo": "LANÇAMENTO", "data": "2026-10-02"}, {"terreno": "CAUCAIA (BARRA NOVA) - Q2L2 - FASE 01", "linha": "VITÓRIA", "tipo": "LANÇAMENTO", "data": "2026-10-02"}, {"terreno": "MDB (ALDY MENTOR)", "linha": "D INC", "tipo": "LANÇAMENTO", "data": "2026-10-30"}, {"terreno": "CAUCAIA (COSTEIRA 02)", "linha": "VISTA", "tipo": "LANÇAMENTO", "data": "2026-10-30"}, {"terreno": "EUSÉBIO (FARIAS BRITO) Q12", "linha": "D INC", "tipo": "LANÇAMENTO", "data": "2026-11-27"}, {"terreno": "MDB (FRANCISCO CRUZ 2)", "linha": "VIVER", "tipo": "LANÇAMENTO", "data": "2026-11-27"}, {"terreno": "CAMBEBA (MOREIRA LEITE)", "linha": "D INC", "tipo": "LANÇAMENTO", "data": "2026-12-18"}, {"terreno": "PRAIA DE IRACEMA (GUARINO ALVES)", "linha": "D INC", "tipo": "LANÇAMENTO", "data": "2026-12-18"}];
+
+const LINHA_CLASS = {
+  'D INC':'dinc', 'DIAGONAL':'diagonal', 'VISTA':'vista', 'VITÓRIA':'vitoria', 'VIVER':'viver'
+};
+const TIPO_CLASS = (tipo) => {
+  const t = tipo.toLowerCase();
+  if(t.includes('lançamento') && !t.includes('revis')) return 'lancamento';
+  if(t.includes('revis')) return 'revisao';
+  if(t.includes('produto')) return 'produto';
+  return 'aquisicao';
+};
+
+const DOW = ['dom','seg','ter','qua','qui','sex','sáb'];
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MONTH_COLORS = [
+  '#0B3D2E', // jan
+  '#1B4C3C', // fev
+  '#2B5C4B', // mar
+  '#3C6B5A', // abr
+  '#4C7B69', // mai
+  '#5C8A78', // jun
+  '#6D9A87', // jul
+  '#7DA996', // ago
+  '#8DB9A5', // set
+  '#9EC8B4', // out
+  '#AED8C3', // nov
+  '#BFE8D2'  // dez
+];
+
+function fmtDate(iso){
+  if(!iso) return null;
+  const [y,m,d] = iso.split('-').map(Number);
+  const dt = new Date(y, m-1, d);
+  return { dt, label: `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`, dow: DOW[dt.getDay()] };
+}
+
+const today = new Date(); today.setHours(0,0,0,0);
+
+let sortKey = 'data';
+let sortDir = 1; // 1 asc (mais próxima primeiro), -1 desc
+let activeLinhas = new Set();
+let activeTipo = '';
+let searchTerm = '';
+
+// build linha chips
+const linhas = [...new Set(DATA.map(d=>d.linha))].sort();
+const chipWrap = document.getElementById('linhaChips');
+linhas.forEach(l=>{
+  const c = document.createElement('div');
+  c.className = 'chip';
+  c.dataset.linha = l;
+  c.textContent = l;
+  c.addEventListener('click', ()=>{
+    if(activeLinhas.has(l)){ activeLinhas.delete(l); c.classList.remove('active'); }
+    else { activeLinhas.add(l); c.classList.add('active'); }
+    render();
+  });
+  chipWrap.appendChild(c);
+});
+
+// build tipo select
+const tipos = [...new Set(DATA.map(d=>d.tipo))].sort();
+const tipoSel = document.getElementById('tipoFilter');
+tipos.forEach(t=>{
+  const o = document.createElement('option');
+  o.value = t; o.textContent = t;
+  tipoSel.appendChild(o);
+});
+tipoSel.addEventListener('change', ()=>{ activeTipo = tipoSel.value; render(); });
+
+document.getElementById('searchInput').addEventListener('input', (e)=>{
+  searchTerm = e.target.value.trim().toLowerCase();
+  render();
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  activeLinhas.clear(); activeTipo=''; searchTerm='';
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  tipoSel.value=''; document.getElementById('searchInput').value='';
+  render();
+});
+
+document.querySelectorAll('thead th[data-key]').forEach(th=>{
+  th.addEventListener('click', ()=>{
+    const key = th.dataset.key;
+    if(sortKey === key){ sortDir *= -1; } else { sortKey = key; sortDir = 1; }
+    document.querySelectorAll('thead th').forEach(t=>{
+      t.classList.remove('sorted');
+      t.querySelector('.arrow').textContent = '↕';
+    });
+    th.classList.add('sorted');
+    th.querySelector('.arrow').textContent = sortDir === 1 ? '↑' : '↓';
+    render();
+  });
+});
+
+// build month legend based on months present in data
+const monthsPresent = [...new Set(DATA.filter(d=>d.data).map(d=>{
+  const dt = fmtDate(d.data).dt;
+  return dt.getFullYear()*100 + dt.getMonth();
+}))].sort((a,b)=>a-b);
+const legendWrap = document.getElementById('monthLegend');
+monthsPresent.forEach(key=>{
+  const month = key % 100;
+  const year = Math.floor(key/100);
+  const item = document.createElement('div');
+  item.className = 'legend-item';
+  item.innerHTML = `<span class="dot" style="background:${MONTH_COLORS[month]}"></span>${MESES[month]}/${year}`;
+  legendWrap.appendChild(item);
+});
+
+function render(){
+  let rows = DATA.filter(d=>{
+    if(activeLinhas.size && !activeLinhas.has(d.linha)) return false;
+    if(activeTipo && d.tipo !== activeTipo) return false;
+    if(searchTerm && !d.terreno.toLowerCase().includes(searchTerm)) return false;
+    return true;
+  });
+
+  rows = rows.slice().sort((a,b)=>{
+    if(sortKey === 'data'){
+      const da = a.data ? fmtDate(a.data).dt : null;
+      const db = b.data ? fmtDate(b.data).dt : null;
+      if(!da && !db) return 0;
+      if(!da) return 1;  // sem data vai para o final
+      if(!db) return -1;
+      const diffA = Math.abs(da - today);
+      const diffB = Math.abs(db - today);
+      if(diffA !== diffB) return (diffA - diffB) * sortDir;
+      return (da - db) * sortDir;
+    }
+    const va = (a[sortKey]||'').toLowerCase();
+    const vb = (b[sortKey]||'').toLowerCase();
+    if(va < vb) return -1*sortDir;
+    if(va > vb) return 1*sortDir;
+    return 0;
+  });
+
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+
+  if(!rows.length){
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Nenhum terreno encontrado com os filtros atuais.</td></tr>';
+  }
+
+  let lastMonth = null;
+  rows.forEach(d=>{
+    const tr = document.createElement('tr');
+    const info = fmtDate(d.data);
+    const monthKey = info ? `${info.dt.getFullYear()}-${info.dt.getMonth()}` : 'none';
+    if(sortKey === 'data' && monthKey !== lastMonth){
+      tr.classList.add('month-start');
+      lastMonth = monthKey;
+    }
+    if(info && info.dt < today) tr.classList.add('past');
+    if(info && info.dt.getTime() === today.getTime()) tr.classList.add('today-row');
+    if(info){
+      tr.style.borderLeftColor = MONTH_COLORS[info.dt.getMonth()];
+    }
+
+    const linhaCls = LINHA_CLASS[d.linha] || '';
+    const tipoCls = TIPO_CLASS(d.tipo);
+    const dotColor = info ? MONTH_COLORS[info.dt.getMonth()] : 'transparent';
+
+    tr.innerHTML = `
+      <td class="terreno">${escapeHtml(d.terreno)}</td>
+      <td class="linha"><span class="tag-linha ${linhaCls}">${escapeHtml(d.linha)}</span></td>
+      <td class="tipo"><span class="tag-tipo ${tipoCls}">${escapeHtml(d.tipo)}</span></td>
+      <td class="data">${info ? `<span class="month-dot" style="background:${dotColor}"></span>${info.label}<span class="dow">${info.dow}</span>` : '<span class="no-date">sem data definida</span>'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('countFooter').textContent = `${rows.length} de ${DATA.length} terrenos exibidos`;
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// header stats
+document.getElementById('statTotal').textContent = DATA.length;
+document.getElementById('statPending').textContent = DATA.filter(d=>!d.data).length;
+const upcoming = DATA.filter(d=>d.data && fmtDate(d.data).dt >= today).sort((a,b)=>a.data.localeCompare(b.data))[0];
+document.getElementById('statNext').textContent = upcoming ? fmtDate(upcoming.data).label : '—';
+
+render();
+</script>
+</body>
+</html>
